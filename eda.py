@@ -60,6 +60,16 @@ def get_year(url):
     return None
 
 
+def get_years_held(period):
+    """
+    Converts a holding period like "16 years" or "less than a year" to a
+    number of years (0 for less than a year).
+    """
+    if period.startswith("less"):
+        return 0
+    return int(period.split(" ")[0])
+
+
 def simplify_medium(description):
     """
     Groups a medium description like "Oil on canvas" into silkscreen,
@@ -93,9 +103,10 @@ def clean(df):
 
     df["year_made"] = df["url"].apply(get_year)
     df["decade_made"] = (df["year_made"] // 10) * 10
+    df["years_held"] = df["gross_appreciation_period"].apply(get_years_held)
 
     columns = ["title", "artist", "medium", "year_made", "decade_made",
-               "last_sale_price", "sale_price", "image_url"]
+               "last_sale_price", "years_held", "sale_price", "image_url"]
     return df[columns]
 
 
@@ -171,11 +182,32 @@ def plot_last_sale_vs_price(df):
     plt.close()
 
 
+def plot_median_by_decade(df):
+    """
+    Saves a bar chart of the median sale price for each decade a work was
+    made (log scale). Works with no known year are left out.
+    """
+    medians = df.groupby("decade_made")["sale_price"].median()
+    counts = df.groupby("decade_made")["sale_price"].count()
+    labels = []
+    for decade in medians.index:
+        labels.append(str(int(decade)) + "s\n(n=" + str(counts[decade]) + ")")
+    plt.figure(figsize=(13, 4.5))
+    plt.bar(labels, medians.values, color="#2a78d6")
+    plt.yscale("log")
+    plt.xlabel("Decade made (number of works)")
+    plt.ylabel("Median sale price (USD, log scale)")
+    plt.title("Median Sale Price by Decade Made")
+    plt.savefig("median_by_decade.png", bbox_inches="tight")
+    plt.close()
+
+
 def main():
     df = clean(load_data(DATA_FILES))
     print_summaries(df)
     plot_price_by_artist(df)
     plot_last_sale_vs_price(df)
+    plot_median_by_decade(df)
 
 
 if __name__ == "__main__":

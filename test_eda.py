@@ -2,7 +2,7 @@
 Esme LiChong
 CSE 163 Final Project: tests for eda.py
 
-Tests use test_data/artworks_test.csv, a small file I made by hand in
+Tests use data/test_data/artworks_test.csv, a small file I made by hand in
 the same format as the real data, including prices written different
 ways, a repeated header row, and missing values. The expected answers
 were worked out by hand from that file.
@@ -10,7 +10,7 @@ were worked out by hand from that file.
 
 import eda
 
-TEST_FILES = ["test_data/artworks_test.csv"]
+TEST_FILES = ["data/test_data/artworks_test.csv"]
 
 
 def test_parse_price():
@@ -23,6 +23,12 @@ def test_get_year():
     assert eda.get_year("https://test/meules-1890-w:c3") == 1890
     assert eda.get_year("https://test/head-w:e5") is None
     assert eda.get_year("https://test/victor-25448-w:a1") is None
+
+
+def test_get_years_held():
+    assert eda.get_years_held("16 years") == 16
+    assert eda.get_years_held("1 years") == 1
+    assert eda.get_years_held("less than a year") == 0
 
 
 def test_simplify_medium():
@@ -39,6 +45,7 @@ def test_clean():
                                       47900, 1900000, 8900]
     assert list(df["last_sale_price"]) == [20900, 1200000, 2500000, 4000,
                                            1600000, 378]
+    assert list(df["years_held"]) == [33, 5, 33, 38, 0, 1]
 
 
 def test_missing_values():
@@ -59,6 +66,7 @@ def test_median_price_by():
 def main():
     test_parse_price()
     test_get_year()
+    test_get_years_held()
     test_simplify_medium()
     test_clean()
     test_missing_values()
